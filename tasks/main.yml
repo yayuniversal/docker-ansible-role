@@ -1,9 +1,4 @@
 ---
-- name: Install python3-debian
-  apt:
-    name: python3-debian
-    state: present
-
 - name: Get system architecture
   command: dpkg --print-architecture
   register: dpkg_architecture
@@ -14,14 +9,15 @@
     name: docker
     types: deb
     architectures: "{{ dpkg_architecture.stdout }}"
-    uris: https://download.docker.com/linux/{{ ansible_lsb.id | lower }}
-    suites: "{{ ansible_distribution_release }}"
+    uris: https://download.docker.com/linux/{{ ansible_facts.lsb.id | lower }}
+    suites: "{{ ansible_facts.distribution_release }}"
     components: stable
-    signed_by: https://download.docker.com/linux/{{ ansible_lsb.id | lower }}/gpg
-  register: add_docker_repo
+    signed_by: https://download.docker.com/linux/{{ ansible_facts.lsb.id | lower }}/gpg
+    install_python_debian: yes
+  register: _docker_repo
 
 - name: Install Docker
   apt:
     name: docker-ce
     state: present
-    update_cache: "{{ add_docker_repo.changed }}"
+    update_cache: "{{ _docker_repo.changed }}"
