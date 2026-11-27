@@ -21,3 +21,12 @@
     name: docker-ce
     state: present
     update_cache: "{{ _docker_repo.changed }}"
+
+- name: Copy docker daemon config file to /etc/docker/daemon.json
+  copy:
+    content: "{{ docker_daemon_config | to_json(indent=2) }}"
+    dest: /etc/docker/daemon.json
+    owner: root
+    group: root
+    mode: 0644
+  notify: reload docker
